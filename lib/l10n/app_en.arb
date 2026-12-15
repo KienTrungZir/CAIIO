@@ -1,0 +1,123 @@
+{
+  "@@locale": "en",
+  "appTitle": "CAIIO",
+  "appTagline": "Smart AI Food Scanner & Calorie Tracker",
+  "navHome": "Home",
+  "navScan": "Live Scan",
+  "navSearch": "Foods",
+  "navStats": "Stats",
+  "navSettings": "Settings",
+  "todayCalories": "Today's Calories",
+  "caloriesRemaining": "{count} kcal left",
+  "@caloriesRemaining": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "caloriesExceeded": "Over by {count} kcal",
+  "@caloriesExceeded": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "consumed": "Consumed",
+  "target": "Target",
+  "carbs": "Carbs",
+  "protein": "Protein",
+  "fat": "Fat",
+  "fiber": "Fiber",
+  "todayMeals": "Today's Meals",
+  "noMealsYet": "No meals logged today. Tap Live Scan or Foods to add!",
+  "breakfast": "Breakfast",
+  "lunch": "Lunch",
+  "dinner": "Dinner",
+  "snack": "Snack",
+  "liveScanTitle": "CAIIO Live Scan",
+  "liveMode": "Live Camera",
+  "photoMode": "Photo",
+  "detectedFoods": "Detected Foods ({count})",
+  "@detectedFoods": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "tapFoodForDetails": "Tap any detected food tag to view full nutrition details",
+  "analyzingFrame": "Analyzing food with AI...",
+  "cameraUnavailable": "Camera is unavailable on this device/emulator. You can run Demo Live Scan or pick a photo from gallery.",
+  "runDemoScan": "Run Demo Live Scan",
+  "pickFromGallery": "Pick Photo",
+  "capturePhoto": "Capture",
+  "stopLiveScan": "Pause Scan",
+  "startLiveScan": "Start Live Scan",
+  "foodDetailTitle": "Nutrition Details",
+  "servingSize": "Serving Size",
+  "servingsCount": "{count} serving(s)",
+  "@servingsCount": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "addToMeal": "Add to Meal",
+  "addedToMeal": "Added {food} to {meal}",
+  "@addedToMeal": {
+    "placeholders": {
+      "food": { "type": "String" },
+      "meal": { "type": "String" }
+    }
+  },
+  "nutriScore": "Nutri-Score",
+  "ingredients": "Key Ingredients",
+  "healthTip": "Nutrition Tip",
+  "searchHint": "Search Vietnamese or global foods...",
+  "allCategories": "All",
+  "vietnameseFood": "Vietnamese",
+  "healthyFood": "Healthy",
+  "fastFood": "Fast Food",
+  "drinks": "Drinks",
+  "weeklyCalories": "7-Day Calorie Intake",
+  "macroBreakdown": "Today's Macro Breakdown",
+  "averageDaily": "Daily Avg",
+  "streakDays": "Healthy Streak",
+  "daysUnit": "{count} days",
+  "@daysUnit": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsTitle": "Settings & Profile",
+  "appearance": "Appearance",
+  "darkMode": "Dark Mode",
+  "language": "Language",
+  "vietnamese": "Tiếng Việt",
+  "english": "English",
+  "bodyProfile": "Body Profile & Goal (BMR/TDEE)",
+  "editProfile": "Edit Profile",
+  "weightKg": "Weight (kg)",
+  "heightCm": "Height (cm)",
+  "ageYears": "Age",
+  "gender": "Gender",
+  "male": "Male",
+  "female": "Female",
+  "goal": "Goal",
+  "goalLose": "Lose Weight",
+  "goalMaintain": "Maintain",
+  "goalGain": "Gain Muscle",
+  "saveProfile": "Save & Recalculate",
+  "dailyGoalUpdated": "Daily target updated to {kcal} kcal",
+  "@dailyGoalUpdated": {
+    "placeholders": {
+      "kcal": { "type": "int" }
+    }
+  },
+  "retry": "Retry",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "delete": "Delete",
+  "confidence": "{percent}% match",
+  "@confidence": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "quickAdd": "Quick Add",
+  "clearAllMeals": "Reset Today's Log"
+}
