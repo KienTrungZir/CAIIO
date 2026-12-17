@@ -127,7 +127,9 @@ class _CalorieSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
-    final progress = (summary.calories / targetKcal).clamp(0.0, 1.0);
+    final progress = targetKcal <= 0
+        ? 0.0
+        : (summary.calories / targetKcal).clamp(0.0, 1.0);
     final diff = targetKcal - summary.calories.round();
     final isOver = diff < 0;
 
@@ -248,7 +250,7 @@ class _MacroProgressRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pct = target == 0 ? 0.0 : (current / target).clamp(0.0, 1.0);
+    final pct = target <= 0 ? 0.0 : (current / target).clamp(0.0, 1.0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -323,75 +325,96 @@ class _TodayMealsSection extends StatelessWidget {
             ),
           )
         else
-          ...meals.map((meal) {
-            final mealLabel = switch (meal.mealType) {
-              MealType.breakfast => l10n.breakfast,
-              MealType.lunch => l10n.lunch,
-              MealType.dinner => l10n.dinner,
-              MealType.snack => l10n.snack,
-            };
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                margin: EdgeInsets.zero,
-                child: ListTile(
-                  onTap: () {
-                    final item = FoodCatalog.findById(meal.foodId) ??
-                        FoodItem(
-                          id: meal.foodId,
-                          nameVi: meal.foodNameVi,
-                          nameEn: meal.foodNameEn,
-                          servingLabelVi: '1 khẩu phần',
-                          servingLabelEn: '1 serving',
-                          servingGrams: 250,
-                          calories: meal.servings > 0
-                              ? meal.calories / meal.servings
-                              : meal.calories,
-                          carbs: meal.servings > 0
-                              ? meal.carbs / meal.servings
-                              : meal.carbs,
-                          protein: meal.servings > 0
-                              ? meal.protein / meal.servings
-                              : meal.protein,
-                          fat: meal.servings > 0
-                              ? meal.fat / meal.servings
-                              : meal.fat,
-                          fiber: 2,
-                          sugar: 4,
-                          category: FoodCategory.vietnamese,
-                          ingredientsVi: const [],
-                          ingredientsEn: const [],
-                          tipVi: 'Món ăn được nhận diện bằng CAIIO Gemini AI.',
-                          tipEn: 'Dish recognized by CAIIO Gemini AI.',
-                          keywords: const [],
-                          emoji: meal.emoji,
-                        );
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => FoodDetailScreen(food: item),
-                      ),
-                    );
-                  },
-                  leading: CircleAvatar(
-                    backgroundColor: scheme.primaryContainer,
-                    child: Text(meal.emoji, style: const TextStyle(fontSize: 22)),
-                  ),
-                  title: Text(
-                    meal.localizedName(lang),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    '$mealLabel • ${meal.servings.toStringAsFixed(1)}x • ${meal.calories.round()} kcal',
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => onDelete(meal.id),
-                  ),
-                ),
+          ...meals.map(
+            (meal) => _MealItemCard(
+              meal: meal,
+              lang: lang,
+              onDelete: () => onDelete(meal.id),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _MealItemCard extends StatelessWidget {
+  const _MealItemCard({
+    required this.meal,
+    required this.lang,
+    required this.onDelete,
+  });
+
+  final MealEntry meal;
+  final String lang;
+  final VoidCallback onDelete;
+
+  FoodItem _buildFallbackFoodItem() {
+    final servings = meal.servings > 0 ? meal.servings : 1.0;
+    return FoodItem(
+      id: meal.foodId,
+      nameVi: meal.foodNameVi,
+      nameEn: meal.foodNameEn,
+      servingLabelVi: '1 khẩu phần',
+      servingLabelEn: '1 serving',
+      servingGrams: 250,
+      calories: meal.calories / servings,
+      carbs: meal.carbs / servings,
+      protein: meal.protein / servings,
+      fat: meal.fat / servings,
+      fiber: 2,
+      sugar: 4,
+      category: FoodCategory.vietnamese,
+      ingredientsVi: const [],
+      ingredientsEn: const [],
+      tipVi: 'Món ăn được nhận diện bằng CAIIO Gemini AI.',
+      tipEn: 'Dish recognized by CAIIO Gemini AI.',
+      keywords: const [],
+      emoji: meal.emoji,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final mealLabel = switch (meal.mealType) {
+      MealType.breakfast => l10n.breakfast,
+      MealType.lunch => l10n.lunch,
+      MealType.dinner => l10n.dinner,
+      MealType.snack => l10n.snack,
+    };
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: ListTile(
+          onTap: () {
+            final item =
+                FoodCatalog.findById(meal.foodId) ?? _buildFallbackFoodItem();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => FoodDetailScreen(food: item),
               ),
             );
-          }),
-      ],
+          },
+          leading: CircleAvatar(
+            backgroundColor: scheme.primaryContainer,
+            child: Text(meal.emoji, style: const TextStyle(fontSize: 22)),
+          ),
+          title: Text(
+            meal.localizedName(lang),
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(
+            '$mealLabel • ${meal.servings.toStringAsFixed(1)}x • ${meal.calories.round()} kcal',
+          ),
+          trailing: IconButton(
+            icon: const Icon(Icons.delete_outline),
+            onPressed: onDelete,
+          ),
+        ),
+      ),
     );
   }
 }
