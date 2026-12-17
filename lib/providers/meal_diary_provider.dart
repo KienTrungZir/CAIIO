@@ -6,6 +6,9 @@ import '../data/models/meal_entry.dart';
 import '../data/services/local_storage_service.dart';
 import 'settings_provider.dart';
 
+bool _isSameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
 class DailyNutritionSummary {
   const DailyNutritionSummary({
     required this.calories,
@@ -37,11 +40,25 @@ class MealDiaryNotifier extends StateNotifier<AsyncValue<List<MealEntry>>> {
     }
   }
 
+  Future<void> _updateMeals(
+    List<MealEntry> previous,
+    List<MealEntry> updated,
+  ) async {
+    state = AsyncValue.data(updated);
+    try {
+      await _storage.saveMeals(updated);
+    } catch (e, st) {
+      state = AsyncValue.data(previous);
+      Error.throwWithStackTrace(e, st);
+    }
+  }
+
   Future<void> addMeal({
     required FoodItem food,
     required double servings,
     required MealType mealType,
   }) async {
+    if (servings <= 0) return;
     final current = state.valueOrNull ?? [];
     final entry = MealEntry(
       id: '${DateTime.now().microsecondsSinceEpoch}_${food.id}',
@@ -58,27 +75,21 @@ class MealDiaryNotifier extends StateNotifier<AsyncValue<List<MealEntry>>> {
       timestamp: DateTime.now(),
     );
     final updated = [entry, ...current];
-    state = AsyncValue.data(updated);
-    await _storage.saveMeals(updated);
+    await _updateMeals(current, updated);
   }
 
   Future<void> removeMeal(String id) async {
     final current = state.valueOrNull ?? [];
     final updated = current.where((m) => m.id != id).toList();
-    state = AsyncValue.data(updated);
-    await _storage.saveMeals(updated);
+    await _updateMeals(current, updated);
   }
 
   Future<void> clearTodayMeals() async {
     final now = DateTime.now();
     final current = state.valueOrNull ?? [];
     final updated = current.where((m) => !_isSameDay(m.timestamp, now)).toList();
-    state = AsyncValue.data(updated);
-    await _storage.saveMeals(updated);
+    await _updateMeals(current, updated);
   }
-
-  static bool _isSameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
 final mealDiaryProvider =
@@ -89,14 +100,7 @@ final mealDiaryProvider =
 final todayMealsProvider = Provider<List<MealEntry>>((ref) {
   final now = DateTime.now();
   final meals = ref.watch(mealDiaryProvider).valueOrNull ?? [];
-  return meals
-      .where(
-        (m) =>
-            m.timestamp.year == now.year &&
-            m.timestamp.month == now.month &&
-            m.timestamp.day == now.day,
-      )
-      .toList();
+  return meals.where((m) => _isSameDay(m.timestamp, now)).toList();
 });
 
 final todaySummaryProvider = Provider<DailyNutritionSummary>((ref) {
@@ -119,7 +123,6 @@ final todaySummaryProvider = Provider<DailyNutritionSummary>((ref) {
   );
 });
 
-/// Returns calorie totals for each of the last 7 days (oldest -> today).
 final weeklyCaloriesProvider = Provider<List<(DateTime day, double kcal)>>((ref) {
   final meals = ref.watch(mealDiaryProvider).valueOrNull ?? [];
   final today = DateTime.now();
@@ -129,12 +132,7 @@ final weeklyCaloriesProvider = Provider<List<(DateTime day, double kcal)>>((ref)
     final day = DateTime(today.year, today.month, today.day)
         .subtract(Duration(days: offset));
     final total = meals
-        .where(
-          (m) =>
-              m.timestamp.year == day.year &&
-              m.timestamp.month == day.month &&
-              m.timestamp.day == day.day,
-        )
+        .where((m) => _isSameDay(m.timestamp, day))
         .fold<double>(0, (sum, m) => sum + m.calories);
     result.add((day, total));
   }
